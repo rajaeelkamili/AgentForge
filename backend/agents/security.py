@@ -12,12 +12,19 @@ No prose outside JSON."""
 PATTERNS = [
     (r"eval\s*\(", "Use of eval()", "high"),
     (r"exec\s*\(", "Use of exec()", "high"),
-    (r"subprocess\.call.*shell\s*=\s*True", "Shell injection risk", "high"),
+    (r"subprocess\.\w+.*shell\s*=\s*True", "Shell injection risk", "high"),
     (r"password\s*=\s*['\"]", "Hardcoded password", "high"),
     (r"api[_-]?key\s*=\s*['\"]", "Hardcoded API key", "high"),
+    (r"secret\s*=\s*['\"]", "Hardcoded secret", "high"),
+    (r"token\s*=\s*['\"]", "Hardcoded token", "high"),
     (r"SELECT.*\+.*", "Potential SQL injection (string concat)", "medium"),
     (r"pickle\.loads", "Unsafe deserialization", "high"),
     (r"os\.system\s*\(", "os.system usage", "medium"),
+    (r"innerHTML\s*=", "Potential XSS via innerHTML", "medium"),
+    (r"document\.write\s*\(", "Potential XSS via document.write", "medium"),
+    (r"\.\./", "Path traversal pattern", "medium"),
+    (r"verify\s*=\s*False", "TLS verification disabled", "high"),
+    (r"DEBUG\s*=\s*True", "Debug mode enabled", "low"),
 ]
 
 class SecurityAgent(BaseAgent):

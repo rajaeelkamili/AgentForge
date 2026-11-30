@@ -233,15 +233,51 @@ def delete_todo(tid: int):
 ```
 '''
 
-MOCK_FRONTEND = '''```jsx
-// file: frontend/src/App.jsx
+MOCK_FRONTEND = '''FILE: frontend/package.json
+```json
+{
+  "name": "frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
+  "dependencies": { "react": "^18.2.0", "react-dom": "^18.2.0" },
+  "devDependencies": { "@vitejs/plugin-react": "^4.0.0", "vite": "^5.0.0" }
+}
+```
+
+FILE: frontend/vite.config.js
+```js
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+export default defineConfig({ plugins: [react()], server: { proxy: { "/todos": "http://localhost:8000" } } });
+```
+
+FILE: frontend/index.html
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Todo App</title></head>
+  <body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
+</html>
+```
+
+FILE: frontend/src/main.jsx
+```jsx
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App.jsx";
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+```
+
+FILE: frontend/src/App.jsx
+```jsx
 import { useEffect, useState } from "react";
 
 export default function App() {
   const [todos, setTodos] = useState([]);
   const [title, setTitle] = useState("");
 
-  const load = () => fetch("/todos").then(r => r.json()).then(setTodos);
+  const load = () => fetch("/todos").then(r => r.json()).then(setTodos).catch(()=>{});
   useEffect(() => { load(); }, []);
 
   const add = async (e) => {
@@ -340,11 +376,21 @@ MOCK_SECURITY = '''```json
 
 MOCK_DEPLOY = '''```dockerfile
 # file: Dockerfile
+# Stage 1: build frontend
+FROM node:20-alpine AS frontend
+WORKDIR /app/frontend
+COPY frontend/package.json frontend/vite.config.js ./
+RUN npm install
+COPY frontend ./
+RUN npm run build
+
+# Stage 2: backend
 FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
+COPY --from=frontend /app/frontend/dist /app/frontend/dist
 ENV DB_PATH=/data/todos.db
 EXPOSE 8000
 CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
@@ -376,6 +422,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
       - run: pip install -r requirements.txt pytest httpx
       - run: python -m pytest -q
+      - name: Build frontend
+        run: |
+          cd frontend
+          npm install
+          npm run build
 ```'''
