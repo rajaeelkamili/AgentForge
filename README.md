@@ -95,5 +95,8 @@ kubectl apply -f k8s/
 ## React Platform UI (alternative to Streamlit)
 ```bash
 cd frontend-platform
+# Local (requires no Windows Application Control restriction):
 npm install && npm run dev   # http://localhost:5173
+# Or via Docker (bypasses Windows restriction):
+docker build -t agentforge-frontend . && docker run -p 5174:5173 -e VITE_API_TARGET=http://host.docker.internal:8000 agentforge-frontend
 ```
