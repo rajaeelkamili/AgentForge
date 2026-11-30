@@ -1,6 +1,36 @@
 # AgentForge — Autonomous AI Engineering Platform
 
+![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?logo=fastapi&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.30+-FF4B4B?logo=streamlit&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-pytest-green?logo=pytest&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-yellow)
+
 A multi-agent software engineering platform that transforms natural-language requirements into functional, tested, deployable applications.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[User Requirements] --> R[Requirement Agent]
+    R --> A[Architect Agent]
+    A --> D[Dev Agents<br/>Backend + Frontend]
+    D --> T[Testing Agent]
+    T -->|fail| DBG[Debugging Agent]
+    DBG --> T
+    T -->|pass| SEC[Security Agent]
+    SEC --> RV[Code Review Agent]
+    RV -->|approve| DEP[Deployment Agent]
+    DEP --> OUT[Docker + CI + Git]
+    R -. HITL .-> H[Human Approval Gates]
+    A -. HITL .-> H
+    RV -. HITL .-> H
+```
+
+## Dashboard Preview
+
+> Run `streamlit run frontend/app.py` and open http://localhost:8501 to see the live dark-themed dashboard with status cards, approval gates, and artifact viewers.
 
 ## Features
 - 7 specialized agents: Requirement, Architect, Backend/Frontend Developers, Tester, Debugger, Reviewer, Deployer
