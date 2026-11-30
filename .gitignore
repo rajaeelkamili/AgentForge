@@ -21,5 +21,6 @@ generated/
 
 # OS
 .DS_Store
-Thumbs.dbnode_modules/
+Thumbs.db
+node_modules/
 
