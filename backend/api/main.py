@@ -1,6 +1,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
+import jwt
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
@@ -17,12 +18,43 @@ app = FastAPI(title="Autonomous AI Engineering Platform")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 API_KEY = os.getenv("API_KEY", "")
+JWT_SECRET = os.getenv("JWT_SECRET", "")
+JWT_USER = os.getenv("JWT_USER", "admin")
+JWT_PASS = os.getenv("JWT_PASS", "admin")
+
+def _make_token(user: str) -> str:
+    return jwt.encode({"sub": user}, JWT_SECRET, algorithm="HS256")
+
+@app.post("/auth/login")
+def login(payload: dict):
+    if not JWT_SECRET:
+        return {"token": None, "auth_disabled": True}
+    if payload.get("username") == JWT_USER and payload.get("password") == JWT_PASS:
+        return {"token": _make_token(payload["username"])}
+    return JSONResponse({"detail": "invalid credentials"}, status_code=401)
+
 @app.middleware("http")
 async def api_key_guard(request: Request, call_next):
-    if API_KEY and request.url.path not in ("/health",):
+    if request.url.path in ("/health", "/auth/login"):
+        return await call_next(request)
+    if not (API_KEY or JWT_SECRET):
+        return await call_next(request)
+    # accept either
+    ok = False
+    if API_KEY:
         key = request.headers.get("x-api-key") or request.query_params.get("api_key")
-        if key != API_KEY:
-            return JSONResponse({"detail": "invalid or missing api key"}, status_code=401)
+        if key == API_KEY:
+            ok = True
+    if (not ok) and JWT_SECRET:
+        auth = request.headers.get("authorization", "")
+        if auth.startswith("Bearer "):
+            try:
+                jwt.decode(auth[7:], JWT_SECRET, algorithms=["HS256"])
+                ok = True
+            except Exception:
+                ok = False
+    if not ok:
+        return JSONResponse({"detail": "invalid or missing credentials"}, status_code=401)
     return await call_next(request)
 
 init_db()
@@ -36,9 +68,39 @@ class ApprovalReq(BaseModel):
     approved: bool
     comment: Optional[str] = ""
 
+_RATE = {}
+@app.middleware("http")
+async def rate_limit(request: Request, call_next):
+    import time
+    if request.url.path in ("/health", "/metrics"):
+        return await call_next(request)
+    ip = request.client.host if request.client else "unknown"
+    now = time.time()
+    window = _RATE.setdefault(ip, [])
+    window[:] = [t for t in window if now - t < 60]
+    if len(window) >= 120:
+        return JSONResponse({"detail": "rate limit exceeded"}, status_code=429)
+    window.append(now)
+    return await call_next(request)
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+@app.get("/metrics")
+def metrics():
+    from backend.db.database import list_projects
+    try:
+        n = len(list_projects())
+    except Exception:
+        n = 0
+    body = (
+        "# HELP agentforge_projects_total Total projects\n"
+        "# TYPE agentforge_projects_total gauge\n"
+        f"agentforge_projects_total {n}\n"
+    )
+    from fastapi.responses import PlainTextResponse
+    return PlainTextResponse(body, media_type="text/plain")
 
 @app.post("/projects")
 def create_project_ep(req: CreateProjectReq, bg: BackgroundTasks):

@@ -9,6 +9,7 @@ from backend.agents.tester import TesterAgent
 from backend.agents.debugger import DebuggerAgent
 from backend.agents.reviewer import ReviewerAgent
 from backend.agents.security import SecurityAgent
+from backend.agents.documenter import DocumenterAgent
 from backend.agents.deployer import DeployerAgent
 from backend.execution.runner import run_tests, materialize
 from backend.vcs.git_manager import init_repo, commit_all
@@ -99,12 +100,17 @@ def run_pipeline(state, max_debug=None):
         _log(state, "Running Code Review Agent")
         ReviewerAgent().run(state)
         save_state(pid, state)
+        # documentation
+        state["stage"] = "documentation"
+        _log(state, "Running Documentation Agent")
+        DocumenterAgent().run(state)
+        save_state(pid, state)
         _gate(state, "deploy_approval")
         save_state(pid, state)
         return state
 
     # deployment
-    if state["stage"] == "review" and state.get("status") == "running":
+    if state["stage"] in ("review", "documentation") and state.get("status") == "running":
         state["stage"] = "deployment"
         _log(state, "Running Deployment Agent")
         DeployerAgent().run(state)
