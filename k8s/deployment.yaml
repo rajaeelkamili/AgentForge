@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agentforge
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agentforge
+  template:
+    metadata:
+      labels:
+        app: agentforge
+    spec:
+      containers:
+        - name: agentforge
+          image: agentforge:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+            - containerPort: 8501
+          env:
+            - name: API_BASE
+              value: "http://localhost:8000"
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: agentforge-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: agentforge-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi

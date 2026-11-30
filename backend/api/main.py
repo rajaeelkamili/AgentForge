@@ -1,5 +1,8 @@
+import asyncio
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+
+from fastapi import WebSocket, WebSocketDisconnect
 
 import jwt
 from fastapi import Request
@@ -82,6 +85,27 @@ async def rate_limit(request: Request, call_next):
         return JSONResponse({"detail": "rate limit exceeded"}, status_code=429)
     window.append(now)
     return await call_next(request)
+
+@app.websocket("/ws/projects/{pid}")
+async def ws_project(websocket: WebSocket, pid: str):
+    await websocket.accept()
+    last_id = 0
+    try:
+        while True:
+            evs = get_events(pid, last_id)
+            for e in evs:
+                await websocket.send_json(e)
+                last_id = e["id"]
+            st = load_state(pid)
+            await websocket.send_json({"type": "status", "status": st.get("status"), "stage": st.get("stage"), "gate": st.get("pending_gate")})
+            await asyncio.sleep(1)
+    except WebSocketDisconnect:
+        pass
+    except Exception:
+        try:
+            await websocket.close()
+        except Exception:
+            pass
 
 @app.get("/health")
 def health():
