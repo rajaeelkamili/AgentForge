@@ -87,6 +87,8 @@ class LLMClient:
             return MOCK_TESTS
         if "debugging agent" in s:
             return MOCK_DEBUG
+        if "performance review agent" in s:
+            return MOCK_PERF
         if "security review agent" in s:
             return MOCK_SECURITY
         if "code review agent" in s:
@@ -457,4 +459,13 @@ cd frontend && npm install && npm run dev
 ```bash
 pytest -q
 ```
+```'''
+
+MOCK_PERF = '''```json
+{
+  "score": 8.0,
+  "hotspots": [],
+  "recommendations": ["Add caching for DB calls", "Use connection pooling"],
+  "passed": true
+}
 ```'''

@@ -9,6 +9,7 @@ from backend.agents.tester import TesterAgent
 from backend.agents.debugger import DebuggerAgent
 from backend.agents.reviewer import ReviewerAgent
 from backend.agents.security import SecurityAgent
+from backend.agents.performance import PerformanceAgent
 from backend.agents.documenter import DocumenterAgent
 from backend.agents.deployer import DeployerAgent
 from backend.execution.runner import run_tests, materialize
@@ -94,6 +95,11 @@ def run_pipeline(state, max_debug=None):
         state["stage"] = "security"
         _log(state, "Running Security Agent")
         SecurityAgent().run(state)
+        save_state(pid, state)
+        # performance
+        state["stage"] = "performance"
+        _log(state, "Running Performance Agent")
+        PerformanceAgent().run(state)
         save_state(pid, state)
         # review
         state["stage"] = "review"

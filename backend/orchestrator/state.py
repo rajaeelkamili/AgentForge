@@ -24,6 +24,7 @@ def new_state(project_id: str, name: str, requirements: str) -> Dict[str, Any]:
         "debug_history": [],
         "review": None,
         "security": None,
+        "performance": None,
         "deployment": {},
         "approvals": {},              # gate -> {status, comment}
         "pending_gate": None,

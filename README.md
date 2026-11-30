@@ -75,3 +75,25 @@ python -m pytest -q
 ```bash
 docker compose up --build
 ```
+
+## Optional: PostgreSQL
+```bash
+DATABASE_URL=postgres://user:pass@localhost:5432/agentforge python -m uvicorn backend.api.main:app
+```
+
+## Monitoring (Prometheus + Grafana)
+```bash
+docker compose -f docker-compose.monitoring.yml up -d
+# Prometheus: http://localhost:9090  Grafana: http://localhost:3000 (admin/admin)
+```
+
+## Kubernetes
+```bash
+kubectl apply -f k8s/
+```
+
+## React Platform UI (alternative to Streamlit)
+```bash
+cd frontend-platform
+npm install && npm run dev   # http://localhost:5173
+```
