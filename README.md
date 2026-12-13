@@ -1,5 +1,7 @@
 # AgentForge — Autonomous AI Engineering Platform
 
+[![CI](https://github.com/rajaeelkamili/AgentForge/actions/workflows/ci.yml/badge.svg)](https://github.com/rajaeelkamili/AgentForge/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 ![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?logo=fastapi&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.30+-FF4B4B?logo=streamlit&logoColor=white)
