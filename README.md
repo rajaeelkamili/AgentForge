@@ -1,5 +1,9 @@
 # AgentForge — Autonomous AI Engineering Platform
 
+[![CI](https://github.com/rajaeelkamili/AgentForge/actions/workflows/ci.yml/badge.svg)](https://github.com/rajaeelkamili/AgentForge/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+> **Status: work in progress.** The pipeline runs end to end in mock mode (no API key needed) and is covered by a small test suite. Generated code is not executed in an isolated sandbox yet, so run it only on a machine you trust.
+
 ![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?logo=fastapi&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.30+-FF4B4B?logo=streamlit&logoColor=white)
@@ -33,7 +37,7 @@ flowchart LR
 > Run `streamlit run frontend/app.py` and open http://localhost:8501 to see the live dark-themed dashboard with status cards, approval gates, and artifact viewers.
 
 ## Features
-- 7 specialized agents: Requirement, Architect, Backend/Frontend Developers, Tester, Debugger, Reviewer, Deployer
+- 10 specialized agents: Requirement, Architect, Developer, Tester, Debugger, Reviewer, Security, Performance, Documenter, Deployer
 - Human-in-the-loop approval gates (spec, architecture, deploy)
 - Real test execution in a sandbox (pytest) with debug loop
 - Automatic code review (score + recommendations)
