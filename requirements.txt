@@ -7,3 +7,4 @@ python-dotenv>=1.0
 streamlit>=1.30
 requests>=2.30
 pytest>=7.0
+PyJWT>=2.8
