@@ -6,5 +6,6 @@ anthropic>=0.20
 python-dotenv>=1.0
 streamlit>=1.30
 requests>=2.30
-pytest>=7.0
 PyJWT>=2.8
+psycopg2-binary>=2.9
+pytest>=7.0
